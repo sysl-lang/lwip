@@ -158,7 +158,7 @@ extern "sys_check_timeouts" check_timeouts()
 extern "sys_timeouts_sleeptime" timeouts_sleeptime() -> u32
 
 // Interfaces.
-extern "netif_add" netif_add(netif: *Netif, ip: *Ip4Addr, netmask: *Ip4Addr, gw: *Ip4Addr, state: *u8,
+extern "netif_add" netif_add(netif: *Netif, ip: *const Ip4Addr, netmask: *const Ip4Addr, gw: *const Ip4Addr, state: *u8,
                              init: *extern(*Netif) -> i8, input: *extern(*Pbuf, *Netif) -> i8) -> *Netif
 extern "netif_remove" netif_remove(netif: *Netif)
 extern "netif_set_default" netif_set_default(netif: *Netif)
@@ -166,10 +166,10 @@ extern "netif_set_up" netif_set_up(netif: *Netif)
 extern "netif_set_down" netif_set_down(netif: *Netif)
 extern "netif_set_link_up" netif_set_link_up(netif: *Netif)
 extern "netif_set_link_down" netif_set_link_down(netif: *Netif)
-extern "netif_set_addr" netif_set_addr(netif: *Netif, ip: *Ip4Addr, netmask: *Ip4Addr, gw: *Ip4Addr)
+extern "netif_set_addr" netif_set_addr(netif: *Netif, ip: *const Ip4Addr, netmask: *const Ip4Addr, gw: *const Ip4Addr)
 extern "netif_input" netif_input(p: *Pbuf, netif: *Netif) -> i8
-extern "etharp_request" etharp_request(netif: *Netif, ip: *Ip4Addr) -> i8
-extern "etharp_find_addr" etharp_find_addr(netif: *Netif, ip: *Ip4Addr, mac: **u8, found: **Ip4Addr) -> SSize
+extern "etharp_request" etharp_request(netif: *Netif, ip: *const Ip4Addr) -> i8
+extern "etharp_find_addr" etharp_find_addr(netif: *Netif, ip: *const Ip4Addr, mac: **u8, found: *const *const Ip4Addr) -> SSize
 
 // DHCP.
 extern "dhcp_start" dhcp_start(netif: *Netif) -> i8
@@ -181,8 +181,8 @@ extern "dhcp_cleanup" dhcp_cleanup(netif: *Netif)
 // Packet buffers.
 extern "pbuf_alloc" pbuf_alloc(layer: PbufLayer, length: u16, kind: PbufType) -> *Pbuf
 extern "pbuf_free" pbuf_free(p: *Pbuf) -> u8
-extern "pbuf_take" pbuf_take(p: *Pbuf, data: *u8, len: u16) -> i8
-extern "pbuf_copy_partial" pbuf_copy_partial(p: *Pbuf, out: *u8, len: u16, offset: u16) -> u16
+extern "pbuf_take" pbuf_take(p: *Pbuf, data: *const u8, len: u16) -> i8
+extern "pbuf_copy_partial" pbuf_copy_partial(p: *const Pbuf, out: *u8, len: u16, offset: u16) -> u16
 extern "pbuf_get_at" pbuf_get_at(p: *Pbuf, offset: u16) -> u8
 
 // TCP.
@@ -193,11 +193,11 @@ extern "tcp_sent" tcp_sent(pcb: *TcpPcb, sent: *extern(*u8, *TcpPcb, u16) -> i8)
 extern "tcp_err" tcp_err(pcb: *TcpPcb, err: *extern(*u8, i8) -> unit)
 extern "tcp_accept" tcp_accept(pcb: *TcpPcb, accept: *extern(*u8, *TcpPcb, i8) -> i8)
 extern "tcp_poll" tcp_poll(pcb: *TcpPcb, poll: *extern(*u8, *TcpPcb) -> i8, interval: u8)
-extern "tcp_bind" tcp_bind(pcb: *TcpPcb, ip: *Ip4Addr, port: u16) -> i8
+extern "tcp_bind" tcp_bind(pcb: *TcpPcb, ip: *const Ip4Addr, port: u16) -> i8
 extern "tcp_listen_with_backlog_and_err" tcp_listen(pcb: *TcpPcb, backlog: u8, err: *i8) -> *TcpPcb
-extern "tcp_connect" tcp_connect(pcb: *TcpPcb, ip: *Ip4Addr, port: u16,
+extern "tcp_connect" tcp_connect(pcb: *TcpPcb, ip: *const Ip4Addr, port: u16,
                                  connected: *extern(*u8, *TcpPcb, i8) -> i8) -> i8
-extern "tcp_write" tcp_write(pcb: *TcpPcb, data: *u8, len: u16, flags: u8) -> i8
+extern "tcp_write" tcp_write(pcb: *TcpPcb, data: *const u8, len: u16, flags: u8) -> i8
 extern "tcp_output" tcp_output(pcb: *TcpPcb) -> i8
 extern "tcp_recved" tcp_recved(pcb: *TcpPcb, len: u16)
 extern "tcp_close" tcp_close(pcb: *TcpPcb) -> i8
@@ -208,33 +208,33 @@ extern "tcp_tcp_get_tcp_addrinfo" tcp_addrinfo(pcb: *TcpPcb, local: int, ip: *Ip
 // UDP.
 extern "udp_new" udp_new() -> *UdpPcb
 extern "udp_remove" udp_remove(pcb: *UdpPcb)
-extern "udp_bind" udp_bind(pcb: *UdpPcb, ip: *Ip4Addr, port: u16) -> i8
-extern "udp_connect" udp_connect(pcb: *UdpPcb, ip: *Ip4Addr, port: u16) -> i8
+extern "udp_bind" udp_bind(pcb: *UdpPcb, ip: *const Ip4Addr, port: u16) -> i8
+extern "udp_connect" udp_connect(pcb: *UdpPcb, ip: *const Ip4Addr, port: u16) -> i8
 extern "udp_disconnect" udp_disconnect(pcb: *UdpPcb)
 extern "udp_send" udp_send(pcb: *UdpPcb, p: *Pbuf) -> i8
-extern "udp_sendto" udp_sendto(pcb: *UdpPcb, p: *Pbuf, ip: *Ip4Addr, port: u16) -> i8
-extern "udp_recv" udp_recv(pcb: *UdpPcb, recv: *extern(*u8, *UdpPcb, *Pbuf, *Ip4Addr, u16) -> unit, arg: *u8)
+extern "udp_sendto" udp_sendto(pcb: *UdpPcb, p: *Pbuf, ip: *const Ip4Addr, port: u16) -> i8
+extern "udp_recv" udp_recv(pcb: *UdpPcb, recv: *extern(*u8, *UdpPcb, *Pbuf, *const Ip4Addr, u16) -> unit, arg: *u8)
 
 // Raw IP, which is how a program sends what lwIP has no API for: an ICMP echo request, say.
 extern "raw_new" raw_new(protocol: u8) -> *RawPcb
 extern "raw_remove" raw_remove(pcb: *RawPcb)
-extern "raw_bind" raw_bind(pcb: *RawPcb, ip: *Ip4Addr) -> i8
-extern "raw_sendto" raw_sendto(pcb: *RawPcb, p: *Pbuf, ip: *Ip4Addr) -> i8
-extern "raw_recv" raw_recv(pcb: *RawPcb, recv: *extern(*u8, *RawPcb, *Pbuf, *Ip4Addr) -> u8, arg: *u8)
+extern "raw_bind" raw_bind(pcb: *RawPcb, ip: *const Ip4Addr) -> i8
+extern "raw_sendto" raw_sendto(pcb: *RawPcb, p: *Pbuf, ip: *const Ip4Addr) -> i8
+extern "raw_recv" raw_recv(pcb: *RawPcb, recv: *extern(*u8, *RawPcb, *Pbuf, *const Ip4Addr) -> u8, arg: *u8)
 
 // The Internet checksum, over bytes in memory.
-extern "inet_chksum" inet_chksum(data: *u8, len: u16) -> u16
+extern "inet_chksum" inet_chksum(data: *const u8, len: u16) -> u16
 
 // `lwip_sysl.c`.
-extern "lwip_sysl_netif_setup" netif_setup(netif: *Netif, mac: *u8, mtu: u16,
+extern "lwip_sysl_netif_setup" netif_setup(netif: *Netif, mac: *const u8, mtu: u16,
                                            linkoutput: *extern(*Netif, *Pbuf) -> i8, name0: u8, name1: u8)
-extern "lwip_sysl_netif_state" netif_state(netif: *Netif) -> *u8
-extern "lwip_sysl_netif_ip4" netif_ip4(netif: *Netif) -> u32
-extern "lwip_sysl_netif_hwaddr" netif_hwaddr(netif: *Netif) -> *u8
-extern "lwip_sysl_tcp_sndbuf" tcp_sndbuf(pcb: *TcpPcb) -> u16
-extern "lwip_sysl_tcp_sndqueuelen" tcp_sndqueuelen(pcb: *TcpPcb) -> u16
-extern "lwip_sysl_tcp_mss" tcp_mss(pcb: *TcpPcb) -> u16
-extern "lwip_sysl_tcp_state" tcp_state(pcb: *TcpPcb) -> int
+extern "lwip_sysl_netif_state" netif_state(netif: *const Netif) -> *u8
+extern "lwip_sysl_netif_ip4" netif_ip4(netif: *const Netif) -> u32
+extern "lwip_sysl_netif_hwaddr" netif_hwaddr(netif: *const Netif) -> *const u8
+extern "lwip_sysl_tcp_sndbuf" tcp_sndbuf(pcb: *const TcpPcb) -> u16
+extern "lwip_sysl_tcp_sndqueuelen" tcp_sndqueuelen(pcb: *const TcpPcb) -> u16
+extern "lwip_sysl_tcp_mss" tcp_mss(pcb: *const TcpPcb) -> u16
+extern "lwip_sysl_tcp_state" tcp_state(pcb: *const TcpPcb) -> int
 extern "lwip_sysl_tcp_nagle" tcp_nagle(pcb: *TcpPcb, on: int)
 extern "lwip_sysl_stat" stat(proto: int, field: int) -> u32
 extern "lwip_sysl_tcp_fast_retransmits" tcp_fast_retransmits() -> u32

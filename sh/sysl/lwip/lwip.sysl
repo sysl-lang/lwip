@@ -155,7 +155,7 @@ ip4(a: u8, b: u8, c: u8, d: u8) -> Ip4
 // The address lwIP reads as "any": bind to every interface, or no gateway.
 any() -> Ip4 = Ip4(0)
 
-private[lwip] ip_of(raw: *c.Ip4Addr) -> Ip4 = if raw == null then any() else Ip4(raw.addr)
+private[lwip] ip_of(raw: *const c.Ip4Addr) -> Ip4 = if raw == null then any() else Ip4(raw.addr)
 
 // lwIP's sense of time: milliseconds since some fixed moment, wrapping at 2^32 (lwIP compares
 // deadlines modulo the wrap). A board answers from its tick counter; a test answers from a counter it

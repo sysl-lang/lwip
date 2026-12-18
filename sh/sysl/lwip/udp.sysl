@@ -107,12 +107,12 @@ private datagram(data: []const u8) -> Result[*c.Pbuf, Error]
             return Err(error(r))
     Ok(p)
 
-private on_datagram[H: Datagrams](arg: *u8, pcb: *c.UdpPcb, p: *c.Pbuf, from: *c.Ip4Addr, port: u16)
+private on_datagram[H: Datagrams](arg: *u8, pcb: *c.UdpPcb, p: *c.Pbuf, from: *const c.Ip4Addr, port: u16)
     val h: *H = ptr_cast(arg)
     h.received(Udp(pcb), Packet(p), ip_of(from), port)
     c.pbuf_free(p)
 
-private on_packet[H: Packets](arg: *u8, pcb: *c.RawPcb, p: *c.Pbuf, from: *c.Ip4Addr) -> u8
+private on_packet[H: Packets](arg: *u8, pcb: *c.RawPcb, p: *c.Pbuf, from: *const c.Ip4Addr) -> u8
     val h: *H = ptr_cast(arg)
     if !h.received(Raw(pcb), Packet(p), ip_of(from)) then return 0
     c.pbuf_free(p)
